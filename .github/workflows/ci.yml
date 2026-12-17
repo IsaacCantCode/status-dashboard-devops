@@ -1,4 +1,4 @@
-name: CI Pipeline
+name: CI/CD Pipeline
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
     branches: ["main"]
 
 jobs:
-  validate-and-build:
+  ci:
     runs-on: ubuntu-latest
 
     steps:
@@ -22,3 +22,12 @@ jobs:
 
       - name: Test Nginx configuration inside container
         run: docker run --rm status-dashboard:ci nginx -t
+
+  cd:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Render deploy hook
+        run: curl --fail -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
