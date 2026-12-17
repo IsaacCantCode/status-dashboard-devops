@@ -1,0 +1,24 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate JSON config
+        run: jq empty public/targets.json
+
+      - name: Build Docker image
+        run: docker build -t status-dashboard:ci .
+
+      - name: Test Nginx configuration inside container
+        run: docker run --rm status-dashboard:ci nginx -t
